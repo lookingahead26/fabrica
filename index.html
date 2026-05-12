@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fábrica de Receita — V4 Company</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,700;1,800&family=Barlow+Condensed:wght@400;600;700;800;900&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+:root{
+  --red:#E31837;
+  --red2:#c01230;
+  --black:#080808;
+  --dark:#0e0e0e;
+  --dark2:#151515;
+  --dark3:#1c1c1c;
+  --border:rgba(255,255,255,0.07);
+  --border2:rgba(255,255,255,0.12);
+  --text:#F0EBE4;
+  --muted:#5a5550;
+  --sub:#9a938c;
+  --white:#ffffff;
+}
+
+html{scroll-behavior:smooth}
+body{
+  background:var(--black);
+  color:var(--text);
+  font-family:'Barlow',sans-serif;
+  font-size:16px;
+  line-height:1.6;
+  overflow-x:hidden;
+}
+
+/* ── UTILS ── */
+.container{max-width:1140px;margin:0 auto;padding:0 40px}
+.red{color:var(--red)}
+.tag{
+  display:inline-flex;align-items:center;gap:8px;
+  font-size:11px;font-weight:700;letter-spacing:0.2em;text-transform:uppercase;
+  color:var(--red);margin-bottom:20px;
+}
+.tag::before{content:'';display:block;width:20px;height:1px;background:var(--red)}
+
+/* ── PHOTO PLACEHOLDER ── */
+.photo-placeholder{
+  background:var(--dark3);
+  border:1.5px dashed rgba(227,24,55,0.25);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:10px;color:var(--muted);cursor:pointer;
+  transition:border-color 0.2s,background 0.2s;
+  position:relative;overflow:hidden;
+}
+.photo-placeholder:hover{border-color:rgba(227,24,55,0.5);background:var(--dark2)}
+.photo-placeholder svg{opacity:0.35}
+.photo-placeholder span{font-size:11px;font-weight:600;letter-spacing:0.12em;text-transform:uppercase;opacity:0.4}
+
+/* ── NAV ── */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:100;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 40px;height:68px;
+  background:rgba(8,8,8,0.92);
+  border-bottom:1px solid var(--border);
+  backdrop-filter:blur(16px);
+}
+.nav-logo{
+  font-family:'Barlow Condensed',sans-serif;
+  font-size:22px;font-weight:800;letter-spacing:0.04em;
+  color:var(--white);
+}
+.nav-logo span{color:var(--red)}
+.nav-badge{
+  font-size:11px;font-weight:700;letter-spacing:0.15em;text-transform:uppercase;
+  color:var(--red);border:1px solid rgba(227,24,55,0.3);
+  padding:6px 16px;
+}
+
+/* ── HERO ── */
+.hero{
+  padding-top:68px;
+  min-height:100vh;
+  display:flex;align-items:center;
+  position:relative;overflow:hidden;
+  background:var(--black);
+}
+.hero-bg-text{
+  position:absolute;
+  font-family:'Barlow Condensed',sans-serif;
+  font-size:clamp(160px,22vw,280px);
+  font-weight:900;
+  color:rgba(227,24,55,0.04);
+  letter-spacing:-0.04em;line-height:1;
+  right:-20px;bottom:-20px;
+  user-select:none;pointer-events:none;white-space:nowrap;
+}
+.hero-inner{
+  display:grid;grid-template-columns:1fr 1fr;
+  gap:60px;align-items:center;
+  padding:80px 0;
+}
+.hero-left{}
+.hero-eyebrow{
+  display:inline-flex;align-items:center;gap:8px;
+  font-size:11px;font-weight:700;letter-spacing:0.2em;text-transform:uppercase;
+  color:var(--red);margin-bottom:28px;
+}
+.hero-eyebrow::before{content:'';display:block;width:28px;height:1px;background:var(--red)}
+.hero-title{
+  font-family:'Barlow Condensed',sans-serif;
+  font-size:clamp(52px,7vw,90px);
+  font-weight:900;line-height:0.92;
+  letter-spacing:-0.01em;text-transform:uppercase;
+  margin-bottom:28px;
+}
+.hero-title em{font-style:italic;color:var(--red)}
+.hero-sub{
+  font-size:17px;line-height:1.7;color:var(--sub);
+  max-width:480px;margin-bottom:40px;
+}
+.hero-sub strong{color:var(--text)}
+.hero-stats{
+  display:flex;gap:40px;
+  padding-top:32px;
+  border-top:1px solid var(--border);
+}
+.hero-stat-num{
+  font-family:'Barlow Condensed',sans-serif;
+  font-size:36px;font-weight:800;color:var(--white);line-height:1;margin-bottom:4px;
+}
+.hero-stat-num .red{color:var(--red)}
+.hero-stat-label{font-size:11px;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;color:var(--muted)}
+.hero-right{}
+.hero-photo{
+  width:100%;aspect-ratio:4/5;
+  border-radius:2px;
+}
+
+/* ── SECTION BASE ── */
+section{padding:96px 0;border-top:1px solid var(--border)}
+.section-header{margin-bottom:56px}
+.section-title{
+  font-family:'Barlow Condensed',sans-serif;
+  font-size:clamp(38px,5vw,62px);
+  font-weight:800;line-height:1;text-transform:uppercase;
+  letter-spacing:-0.01em;
+}
+.section-title em{font-style:italic;color:var(--red)}
+.section-body{
+  font-size:16px;line-height:1.75;color:var(--sub);
+  max-width:600px;margin-top:20px;
+}
+.section-body strong{color:var(--text)}
+
+/* ── SOBRE ── */
+.sobre-grid{display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:center}
+.sobre-pillars{display:flex;flex-direction:column;gap:0;border:1px solid var(--border)}
+.pillar{
+  display:flex;gap:16px;align-items:flex-start;
+  padding:18px 20px;border-bottom:1px solid var(--border);
+  transition:background 0.15s;
+}
+.pillar:last-child{border-bottom:none}
+.pillar:hover{background:var(--dark2)}
+.pillar-num{
+  font-family:'Barlow Condensed',sans-serif;
+  font-size:28px;font-weight:800;color:rgba(227,24,55,0.2);
+  line-height:1;min-width:32px;padding-top:2px;
+}
+.pillar-content{}
+.pillar-title{font-size:14px;font-weight:700;color:var(--text);margin-bottom:3px;text-transform:uppercase;letter-spacing:0.05em}
+.pillar-desc{font-size:13px;color:var(--sub);line-height:1.5}
+
+/* ── NÚMEROS ── */
+.nums-grid{
+  display:grid;grid-template-columns:repeat(3,1fr);
+  gap:1px;background:var(--border);border:1px solid var(--border);
+}
+.num-card{
+  background:var(--black);padding:48px 36px;
+  position:relative;overflow:hidden;
+}
+.num-card::after{
+  content:'';position:absolute;bottom:0;left:0;right:0;height:2px;
+  background:transparent;transition:background 0.3s;
+}
+.num-card:hover::after{background:var(--red)}
+.num-value{
+  font-family:'Barlow Condensed',sans-serif;
+  font-size:72px;font-weight:900;line-height:0.9;
+  color:var(--white);margin-bottom:12px;
+}
+.num-value .red{color:var(--red)}
+.num-label{
+  font-size:12px;font-weight:700;letter-spacing:0.1em;
+  text-transform:uppercase;color:var(--muted);margin-bottom:8px;
+}
+.num-desc{font-size:13px;color:var(--sub);line-height:1.5}
+
+/* ── GALERIA ── */
+.gallery-grid{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  grid-template-rows:auto auto;
+  gap:8px;
+}
+.gallery-item{aspect-ratio:4/3}
+.gallery-item.tall{aspect-ratio:4/5;grid-row:span 2}
+.gallery-item.wide{aspect-ratio:16/7;grid-column:span 2}
+
+/* ── PALESTRANTES ── */
+.spk-grid{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:20px;
+  margin-top:0;
+}
+.spk-card{
+  background:var(--dark2);
+  border:1px solid var(--border);
+  overflow:hidden;
+  transition:border-color 0.2s,transform 0.2s;
+}
+.spk-card:hover{border-color:rgba(227,24,55,0.3);transform:translateY(-2px)}
+.spk-photo{
+  width:100%;aspect-ratio:1/1;
+}
+.spk-info{padding:18px 18px 20px}
+.spk-name{
+  font-family:'Barlow Condensed',sans-serif;
+  font-size:20px;font-weight:800;text-transform:uppercase;
+  color:var(--white);margin-bottom:4px;letter-spacing:0.02em;
+}
+.spk-role{font-size:12px;color:var(--sub);line-height:1.4;margin-bottom:10px}
+.spk-tag{
+  display:inline-block;
+  font-size:10px;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;
+  color:var(--red);border:1px solid rgba(227,24,55,0.25);padding:3px 10px;
+}
+
+/* ── ICP ── */
+.icp-grid{display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center}
+.icp-cards{display:flex;flex-direction:column;gap:12px}
+.icp-card{
+  display:flex;align-items:flex-start;gap:16px;
+  padding:18px 20px;
+  background:var(--dark2);border:1px solid var(--border);
+  transition:border-color 0.2s;
+}
+.icp-card:hover{border-color:rgba(227,24,55,0.2)}
+.icp-dot{
+  width:8px;height:8px;border-radius:50%;
+  background:var(--red);flex-shrink:0;margin-top:6px;
+}
+.icp-text{font-size:14px;color:var(--sub);line-height:1.5}
+.icp-text strong{color:var(--text);font-size:14px}
+.icp-highlight{
+  background:var(--dark2);border:1px solid var(--border);
+  padding:40px;text-align:center;
+}
+.icp-big{
+  font-family:'Barlow Condensed',sans-serif;
+  font-size:80px;font-weight:900;line-height:0.9;color:var(--white);
+}
+.icp-big span{color:var(--red)}
+.icp-big-label{
+  font-size:12px;font-weight:700;letter-spacing:0.12em;
+  text-transform:uppercase;color:var(--muted);margin-top:12px;
+}
+.icp-big-desc{font-size:14px;color:var(--sub);margin-top:12px;line-height:1.5}
+.icp-big-desc strong{color:var(--text)}
+
+/* ── TEMAS ── */
+.temas-grid{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--border);border:1px solid var(--border)}
+.tema{
+  display:flex;gap:20px;align-items:flex-start;
+  padding:22px 24px;background:var(--black);
+  border-bottom:1px solid var(--border);
+  transition:background 0.15s;
+}
+.tema:nth-last-child(-n+2){border-bottom:none}
+.tema:hover{background:var(--dark2)}
+.tema-n{
+  font-family:'Barlow Condensed',sans-serif;
+  font-size:32px;font-weight:800;color:rgba(227,24,55,0.15);
+  line-height:1;min-width:36px;
+}
+.tema-title{font-size:14px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:var(--text);margin-bottom:4px}
+.tema-desc{font-size:13px;color:var(--sub);line-height:1.4}
+
+/* ── PROPOSTA ── */
+.proposta{background:var(--dark);padding:96px 0;border-top:1px solid var(--border)}
+.proposta-inner{
+  display:grid;grid-template-columns:1fr 1fr;
+  gap:80px;align-items:center;
+}
+.benefits{display:flex;flex-direction:column;gap:0;margin-top:32px;border:1px solid var(--border)}
+.benefit{
+  display:flex;gap:16px;align-items:flex-start;
+  padding:16px 20px;border-bottom:1px solid var(--border);
+  transition:background 0.15s;
+}
+.benefit:last-child{border-bottom:none}
+.benefit:hover{background:var(--dark3)}
+.benefit-icon{
+  width:30px;height:30px;flex-shrink:0;
+  background:rgba(227,24,55,0.08);border:1px solid rgba(227,24,55,0.2);
+  display:flex;align-items:center;justify-content:center;
+  font-size:13px;font-weight:800;color:var(--red);
+}
+.benefit-body{}
+.benefit-title{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:var(--text);margin-bottom:3px}
+.benefit-desc{font-size:13px;color:var(--sub);line-height:1.4}
+.cta-box{
+  background:var(--dark3);
+  border:1px solid rgba(227,24,55,0.2);
+  padding:48px 40px;
+  text-align:center;
+  position:relative;overflow:hidden;
+}
+.cta-box::before{
+  content:'';
+  position:absolute;inset:0;
+  background:radial-gradient(ellipse at top center,rgba(227,24,55,0.08) 0%,transparent 70%);
+  pointer-events:none;
+}
+.cta-eyebrow{
+  font-size:10px;font-weight:700;letter-spacing:0.2em;text-transform:uppercase;
+  color:var(--red);margin-bottom:20px;
+}
+.cta-title{
+  font-family:'Barlow Condensed',sans-serif;
+  font-size:40px;font-weight:900;text-transform:uppercase;
+  line-height:1;color:var(--white);margin-bottom:20px;
+  letter-spacing:-0.01em;
+}
+.cta-title em{font-style:italic;color:var(--red)}
+.cta-divider{width:40px;height:2px;background:var(--red);margin:24px auto}
+.cta-body{font-size:14px;color:var(--sub);line-height:1.7}
+.cta-body strong{color:var(--text)}
+
+/* ── FOOTER ── */
+footer{
+  padding:32px 40px;border-top:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+}
+.footer-logo{
+  font-family:'Barlow Condensed',sans-serif;
+  font-size:18px;font-weight:800;letter-spacing:0.04em;color:var(--sub);
+}
+.footer-logo span{color:var(--red)}
+.footer-copy{font-size:12px;color:var(--muted)}
+
+/* ── RESPONSIVE ── */
+@media(max-width:900px){
+  .container{padding:0 24px}
+  nav{padding:0 24px}
+  .hero-inner,.sobre-grid,.icp-grid,.proposta-inner{grid-template-columns:1fr;gap:40px}
+  .hero-right{order:-1}
+  .nums-grid{grid-template-columns:1fr 1fr}
+  .spk-grid{grid-template-columns:repeat(2,1fr)}
+  .temas-grid{grid-template-columns:1fr}
+  .tema:nth-last-child(-n+2){border-bottom:1px solid var(--border)}
+  .tema:last-child{border-bottom:none}
+  .gallery-grid{grid-template-columns:1fr 1fr}
+  .gallery-item.tall{grid-row:span 1;aspect-ratio:4/3}
+  .gallery-item.wide{grid-column:span 2;aspect-ratio:16/7}
+  footer{flex-direction:column;gap:12px;text-align:center}
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo"><span>V4</span> Company</div>
+  <div class="nav-badge">Apresentação Exclusiva · Palestrantes</div>
+</nav>
+
+<!-- ══ HERO ══ -->
+<section class="hero" style="border:none">
+  <div class="container">
+    <div class="hero-inner">
+      <div class="hero-left">
+        <div class="hero-eyebrow">V4 Company · Evento Exclusivo B2B</div>
+        <h1 class="hero-title">
+          Fábrica<br>de <em>Receita</em>
+        </h1>
+        <p class="hero-sub">
+          O evento mensal que conecta <strong>empresários de alta performance</strong> aos 
+          maiores construtores de receita do Brasil — em torno de conversas que realmente 
+          movem o ponteiro.
+        </p>
+        <div class="hero-stats">
+          <div>
+            <div class="hero-stat-num"><span class="red">+1.000</span></div>
+            <div class="hero-stat-label">Participantes</div>
+          </div>
+          <div>
+            <div class="hero-stat-num"><span class="red">7</span></div>
+            <div class="hero-stat-label">Palestrantes únicos</div>
+          </div>
+          <div>
+            <div class="hero-stat-num"><span class="red">Mensal</span></div>
+            <div class="hero-stat-label">Desde 2025</div>
+          </div>
+        </div>
+      </div>
+      <div class="hero-right">
+        <div class="photo-placeholder hero-photo">
+          <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 012-2h4a2 2 0 012 2v2"/><circle cx="12" cy="13" r="2.5"/></svg>
+          <span>Foto destaque do evento</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="hero-bg-text">FR</div>
+</section>
+
+<!-- ══ SOBRE ══ -->
+<section>
+  <div class="container">
+    <div class="sobre-grid">
+      <div>
+        <div class="tag">Sobre o evento</div>
+        <h2 class="section-title">O que é a<br><em>Fábrica de Receita?</em></h2>
+        <p class="section-body">
+          Um ambiente de <strong>alto nível e altamente selecionado</strong> onde empresários 
+          identificam, ao vivo, os gaps que estão travando o crescimento das suas empresas — 
+          com o método e a mentalidade de quem já construiu centenas de máquinas de receita.
+        </p>
+      </div>
+      <div class="sobre-pillars">
+        <div class="pillar">
+          <div class="pillar-num">01</div>
+          <div class="pillar-content">
+            <div class="pillar-title">Palestra especializada</div>
+            <div class="pillar-desc">Conteúdo prático e aplicável ao contexto real dos participantes, sempre dentro do universo de crescimento B2B</div>
+          </div>
+        </div>
+        <div class="pillar">
+          <div class="pillar-num">02</div>
+          <div class="pillar-content">
+            <div class="pillar-title">Dinâmica ao vivo</div>
+            <div class="pillar-desc">Identificação de gaps de receita em tempo real — "Fábrica na Prática", um dos momentos mais impactantes do evento</div>
+          </div>
+        </div>
+        <div class="pillar">
+          <div class="pillar-num">03</div>
+          <div class="pillar-content">
+            <div class="pillar-title">Networking qualificado</div>
+            <div class="pillar-desc">Empresários B2B com perfil rigorosamente selecionado — não é evento de massa, é experiência de alto impacto</div>
+          </div>
+        </div>
+        <div class="pillar">
+          <div class="pillar-num">04</div>
+          <div class="pillar-content">
+            <div class="pillar-title">Frequência mensal</div>
+            <div class="pillar-desc">Evento recorrente com audiência fiel e crescente, realizado mensalmente na sede da V4 Company em Campinas/SP</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ NÚMEROS ══ -->
+<section>
+  <div class="container">
+    <div class="section-header">
+      <div class="tag">Impacto comprovado</div>
+      <h2 class="section-title">Números que<br><em>falam por si.</em></h2>
+    </div>
+    <div class="nums-grid">
+      <div class="num-card">
+        <div class="num-value"><span class="red">+1.000</span></div>
+        <div class="num-label">Participantes totais</div>
+        <div class="num-desc">Empresários B2B impactados ao longo das edições realizadas desde 2025</div>
+      </div>
+      <div class="num-card">
+        <div class="num-value"><span class="red">Mensal</span></div>
+        <div class="num-label">Desde 2025</div>
+        <div class="num-desc">Edições mensais consecutivas com audiência fiel e crescente — sem pular um mês</div>
+      </div>
+      <div class="num-card">
+        <div class="num-value"><span class="red">7</span></div>
+        <div class="num-label">Palestrantes únicos</div>
+        <div class="num-desc">Referências nacionais em vendas, marketing, finanças e gestão já subiram nesse palco</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ GALERIA ══ -->
+<section>
+  <div class="container">
+    <div class="section-header">
+      <div class="tag">Memórias do evento</div>
+      <h2 class="section-title">A experiência em<br><em>imagens.</em></h2>
+    </div>
+    <div class="gallery-grid">
+      <div class="photo-placeholder gallery-item tall">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 012-2h4a2 2 0 012 2v2"/><circle cx="12" cy="13" r="2.5"/></svg>
+        <span>Foto do evento</span>
+      </div>
+      <div class="photo-placeholder gallery-item">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 012-2h4a2 2 0 012 2v2"/><circle cx="12" cy="13" r="2.5"/></svg>
+        <span>Foto do evento</span>
+      </div>
+      <div class="photo-placeholder gallery-item">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 012-2h4a2 2 0 012 2v2"/><circle cx="12" cy="13" r="2.5"/></svg>
+        <span>Foto do evento</span>
+      </div>
+      <div class="photo-placeholder gallery-item wide">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 012-2h4a2 2 0 012 2v2"/><circle cx="12" cy="13" r="2.5"/></svg>
+        <span>Foto panorâmica do evento</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ PALESTRANTES ══ -->
+<section>
+  <div class="container">
+    <div class="section-header">
+      <div class="tag">Quem já esteve aqui</div>
+      <h2 class="section-title">Os maiores nomes já<br><em>passaram pela Fábrica.</em></h2>
+      <p class="section-body">
+        Ao longo das edições mensais, nomes de referência nacional em vendas, marketing, 
+        finanças e gestão compartilharam o palco com os C-levels da V4 Company.
+      </p>
+    </div>
+    <div class="spk-grid">
+      <div class="spk-card">
+        <div class="photo-placeholder spk-photo">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+          <span>Foto do palestrante</span>
+        </div>
+        <div class="spk-info">
+          <div class="spk-name">Alfredo Soares</div>
+          <div class="spk-role">Fundador do G4 Educação &amp; Presidente da Loja Integrada</div>
+          <div class="spk-tag">3 edições</div>
+        </div>
+      </div>
+      <div class="spk-card">
+        <div class="photo-placeholder spk-photo">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+          <span>Foto do palestrante</span>
+        </div>
+        <div class="spk-info">
+          <div class="spk-name">Thiago Reis</div>
+          <div class="spk-role">Fundador da Growth Machine — referência em Vendas B2B</div>
+          <div class="spk-tag">2 edições</div>
+        </div>
+      </div>
+      <div class="spk-card">
+        <div class="photo-placeholder spk-photo">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+          <span>Foto do palestrante</span>
+        </div>
+        <div class="spk-info">
+          <div class="spk-name">Thiago Nigro</div>
+          <div class="spk-role">Investidor e referência em inteligência financeira</div>
+          <div class="spk-tag">1 edição</div>
+        </div>
+      </div>
+      <div class="spk-card">
+        <div class="photo-placeholder spk-photo">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+          <span>Foto do palestrante</span>
+        </div>
+        <div class="spk-info">
+          <div class="spk-name">Carlos Busch</div>
+          <div class="spk-role">Especialista em escala e gestão empresarial</div>
+          <div class="spk-tag">1 edição</div>
+        </div>
+      </div>
+      <div class="spk-card">
+        <div class="photo-placeholder spk-photo">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+          <span>Foto do palestrante</span>
+        </div>
+        <div class="spk-info">
+          <div class="spk-name">Marcos Freitas</div>
+          <div class="spk-role">Palestrante de negócios</div>
+          <div class="spk-tag">1 edição</div>
+        </div>
+      </div>
+      <div class="spk-card">
+        <div class="photo-placeholder spk-photo">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+          <span>Foto do palestrante</span>
+        </div>
+        <div class="spk-info">
+          <div class="spk-name">Dener Lippert</div>
+          <div class="spk-role">CEO da V4 Company — co-palestrante</div>
+          <div class="spk-tag">C-Level V4</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ ICP ══ -->
+<section>
+  <div class="container">
+    <div class="icp-grid">
+      <div>
+        <div class="tag">Nossa audiência</div>
+        <h2 class="section-title">Para quem é<br><em>a Fábrica?</em></h2>
+        <p class="section-body" style="margin-bottom:32px">
+          O evento é <strong>exclusivo para clientes V4 Company</strong> — empresários B2B 
+          selecionados com base em critérios rigorosos de perfil e momento de negócio.
+        </p>
+        <div class="icp-cards">
+          <div class="icp-card">
+            <div class="icp-dot"></div>
+            <div class="icp-text"><strong>Empresários B2B com poder de decisão</strong> — sócios majoritários e fundadores que tomam decisões estratégicas</div>
+          </div>
+          <div class="icp-card">
+            <div class="icp-dot"></div>
+            <div class="icp-text"><strong>Alta ambição por crescimento</strong> — quem está pronto para desbloquear um novo nível de faturamento</div>
+          </div>
+          <div class="icp-card">
+            <div class="icp-dot"></div>
+            <div class="icp-text"><strong>Perfil validado</strong> — participação mediante análise das inscrições, vagas limitadas por edição</div>
+          </div>
+          <div class="icp-card">
+            <div class="icp-dot"></div>
+            <div class="icp-text"><strong>Prontos para aplicar</strong> — não vêm buscar inspiração, vêm buscar estratégia para implementar na semana seguinte</div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="icp-highlight">
+          <div class="icp-big">R$<span>100K</span><span style="font-size:48px">+</span></div>
+          <div class="icp-big-label">Faturamento médio mensal do nosso ICP</div>
+          <div class="cta-divider" style="margin:20px auto"></div>
+          <div class="icp-big-desc">
+            Nossa audiência é composta por empresas com <strong>faturamento médio acima de R$ 100 mil por mês</strong> — 
+            empresários que já passaram da fase inicial e buscam escala com previsibilidade.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ TEMAS ══ -->
+<section>
+  <div class="container">
+    <div class="section-header">
+      <div class="tag">Conteúdo abordado</div>
+      <h2 class="section-title">Temas que constroem<br><em>receita de verdade.</em></h2>
+      <p class="section-body">
+        Cada edição orbita em torno de um tema central — sempre dentro do universo de 
+        crescimento B2B. O palestrante tem liberdade para trazer o conteúdo que mais impacta.
+      </p>
+    </div>
+    <div class="temas-grid">
+      <div class="tema">
+        <div class="tema-n">01</div>
+        <div>
+          <div class="tema-title">Marketing Digital &amp; Crescimento</div>
+          <div class="tema-desc">Como atrair os clientes certos e escalar com previsibilidade</div>
+        </div>
+      </div>
+      <div class="tema">
+        <div class="tema-n">02</div>
+        <div>
+          <div class="tema-title">Vendas B2B e Prospecção Ativa</div>
+          <div class="tema-desc">Métodos dos maiores times comerciais do país</div>
+        </div>
+      </div>
+      <div class="tema">
+        <div class="tema-n">03</div>
+        <div>
+          <div class="tema-title">Empreendedorismo e Gestão</div>
+          <div class="tema-desc">Do operacional ao estratégico sem perder o controle</div>
+        </div>
+      </div>
+      <div class="tema">
+        <div class="tema-n">04</div>
+        <div>
+          <div class="tema-title">Finanças e Inteligência Financeira</div>
+          <div class="tema-desc">Decisões orientadas a números que aceleram a empresa</div>
+        </div>
+      </div>
+      <div class="tema">
+        <div class="tema-n">05</div>
+        <div>
+          <div class="tema-title">Estruturação Estratégica de Marketing</div>
+          <div class="tema-desc">Método V4 aplicado na prática, passo a passo</div>
+        </div>
+      </div>
+      <div class="tema">
+        <div class="tema-n">06</div>
+        <div>
+          <div class="tema-title">Fábrica de Receita na Prática</div>
+          <div class="tema-desc">Dinâmica ao vivo de identificação de gaps de receita</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ PROPOSTA ══ -->
+<div class="proposta">
+  <div class="container">
+    <div class="proposta-inner">
+      <div>
+        <div class="tag">Por que palestrar aqui</div>
+        <h2 class="section-title">O que a <em>Fábrica</em><br>oferece a você.</h2>
+        <div class="benefits">
+          <div class="benefit">
+            <div class="benefit-icon">✦</div>
+            <div class="benefit-body">
+              <div class="benefit-title">Audiência qualificada e selecionada</div>
+              <div class="benefit-desc">Empresários B2B com faturamento médio de R$100K+/mês e apetite real por crescimento</div>
+            </div>
+          </div>
+          <div class="benefit">
+            <div class="benefit-icon">✦</div>
+            <div class="benefit-body">
+              <div class="benefit-title">Autoridade de marca &amp; visibilidade</div>
+              <div class="benefit-desc">Associação direta com o ecossistema V4 — maior referência em marketing B2B no Brasil</div>
+            </div>
+          </div>
+          <div class="benefit">
+            <div class="benefit-icon">✦</div>
+            <div class="benefit-body">
+              <div class="benefit-title">Palco com +1.000 participantes acumulados</div>
+              <div class="benefit-desc">Um evento consolidado, com audiência fiel que cresce a cada edição mensal</div>
+            </div>
+          </div>
+          <div class="benefit">
+            <div class="benefit-icon">✦</div>
+            <div class="benefit-body">
+              <div class="benefit-title">Liberdade de conteúdo</div>
+              <div class="benefit-desc">Você traz o que mais impacta — dentro do universo de crescimento B2B</div>
+            </div>
+          </div>
+          <div class="benefit">
+            <div class="benefit-icon">✦</div>
+            <div class="benefit-body">
+              <div class="benefit-title">Conexões estratégicas reais</div>
+              <div class="benefit-desc">Networking com os C-levels V4 e com o ecossistema de empresários mais seleto do interior de SP</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="cta-box">
+          <div class="cta-eyebrow">Fábrica de Receita · V4 Company</div>
+          <div class="cta-title">Faça parte de<br>um palco que já<br><em>provou funcionar.</em></div>
+          <div class="cta-divider"></div>
+          <p class="cta-body">
+            Edições mensais desde 2025. Mais de <strong>1.000 empresários</strong> já sentaram nessa cadeira. 
+            Os maiores nomes do empreendedorismo brasileiro já estiveram aqui.<br><br>
+            <strong>Agora é a sua vez.</strong>
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo"><span>V4</span> Company · Fábrica de Receita</div>
+  <div class="footer-copy">2025 © V4 Company. Todos os direitos reservados.</div>
+</footer>
+
+</body>
+</html>
